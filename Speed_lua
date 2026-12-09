@@ -1,0 +1,104 @@
+local Players, UIS = game:GetService("Players"), game:GetService("UserInputService")
+local lp = Players.LocalPlayer
+local speedOn, fastSpeed, normalSpeed = false, 45, 16
+
+local gui = Instance.new("ScreenGui", lp:WaitForChild("PlayerGui"))
+gui.Name, gui.ResetOnSpawn = "SpeedHubGui", false
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 195, 0, 86)
+frame.Position = UDim2.new(0.5, -97, 0.14, 0)
+frame.BackgroundColor3 = Color3.fromRGB(18, 20, 28)
+frame.BorderSizePixel = 0
+frame.Active = true
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+local stroke = Instance.new("UIStroke", frame)
+stroke.Color = Color3.fromRGB(0, 210, 255)
+stroke.Thickness = 1.2
+stroke.Transparency = 0.35
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, -36, 0, 26)
+title.Position = UDim2.new(0, 12, 0, 4)
+title.BackgroundTransparency = 1
+title.Text = "SPEED // MOD"
+title.TextColor3 = Color3.fromRGB(235, 242, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 13
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local closeBtn = Instance.new("TextButton", frame)
+closeBtn.Size = UDim2.new(0, 24, 0, 24)
+closeBtn.Position = UDim2.new(1, -28, 0, 5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(32, 36, 48)
+closeBtn.Text = "×"
+closeBtn.TextColor3 = Color3.fromRGB(200, 210, 230)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 16
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+local toggleBtn = Instance.new("TextButton", frame)
+toggleBtn.Size = UDim2.new(1, -24, 0, 36)
+toggleBtn.Position = UDim2.new(0, 12, 0, 36)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(28, 32, 44)
+toggleBtn.Text = "ACTIVAR (" .. fastSpeed .. ")"
+toggleBtn.TextColor3 = Color3.fromRGB(160, 175, 200)
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.TextSize = 13
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 8)
+
+local btnStroke = Instance.new("UIStroke", toggleBtn)
+btnStroke.Color = Color3.fromRGB(60, 70, 95)
+btnStroke.Thickness = 1
+
+local dragging, dragStart, startPos
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging, dragStart, startPos = true, input.Position, frame.Position
+	end
+end)
+UIS.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
+UIS.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = false
+	end
+end)
+
+local function setSpeed(val)
+	local hum = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")
+	if hum then hum.WalkSpeed = val end
+end
+
+toggleBtn.MouseButton1Click:Connect(function()
+	speedOn = not speedOn
+	if speedOn then
+		toggleBtn.Text = "ACTIVO (" .. fastSpeed .. ")"
+		toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 155, 210)
+		toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		btnStroke.Color = Color3.fromRGB(110, 235, 255)
+		setSpeed(fastSpeed)
+	else
+		toggleBtn.Text = "ACTIVAR (" .. fastSpeed .. ")"
+		toggleBtn.BackgroundColor3 = Color3.fromRGB(28, 32, 44)
+		toggleBtn.TextColor3 = Color3.fromRGB(160, 175, 200)
+		btnStroke.Color = Color3.fromRGB(60, 70, 95)
+		setSpeed(normalSpeed)
+	end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+	setSpeed(normalSpeed)
+	gui:Destroy()
+end)
+
+lp.CharacterAdded:Connect(function(char)
+	local hum = char:WaitForChild("Humanoid")
+	task.wait(0.2)
+	hum.WalkSpeed = speedOn and fastSpeed or normalSpeed
+end)
